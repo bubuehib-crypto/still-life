@@ -1,0 +1,25 @@
+name: Build Windows exe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cu121
+          pip install -r requirements.txt pyinstaller
+      - name: Build exe
+        run: >
+          pyinstaller --noconfirm --windowed --noupx --name StillLife
+          --collect-all diffusers --collect-all transformers --collect-all torch
+          app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StillLife-windows
+          path: dist/StillLife
