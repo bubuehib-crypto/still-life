@@ -13,11 +13,15 @@ jobs:
       - name: Install dependencies
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cu121
-          pip install -r requirements.txt pyinstaller
+          pip install -r requirements.txt pyinstaller kernels
       - name: Build exe
         run: >
           pyinstaller --noconfirm --windowed --noupx --name StillLife
           --collect-all diffusers --collect-all transformers --collect-all torch
+          --collect-all kernels
+          --recursive-copy-metadata diffusers
+          --recursive-copy-metadata transformers
+          --recursive-copy-metadata huggingface_hub
           app.py
       - uses: actions/upload-artifact@v4
         with:
